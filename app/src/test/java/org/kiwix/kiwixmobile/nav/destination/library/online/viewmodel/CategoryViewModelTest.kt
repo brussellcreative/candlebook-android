@@ -1,0 +1,365 @@
+/*
+ * Kiwix Android
+ * Copyright (c) 2026 Kiwix <android.kiwix.org>
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+package org.kiwix.kiwixmobile.nav.destination.library.online.viewmodel
+
+import android.app.Application
+import io.mockk.Runs
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.verify
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.kiwix.kiwixmobile.R.string
+import org.kiwix.kiwixmobile.core.base.SideEffect
+import org.kiwix.kiwixmobile.core.utils.datastore.KiwixDataStore
+import org.kiwix.kiwixmobile.core.zim_manager.Category
+import org.kiwix.kiwixmobile.core.zim_manager.ConnectivityObserver
+import org.kiwix.kiwixmobile.core.zim_manager.NetworkState
+import org.kiwix.kiwixmobile.nav.destination.library.online.helper.ObserveCategories
+import org.kiwix.kiwixmobile.nav.destination.library.online.viewmodel.CategoryViewModel.Action
+import org.kiwix.kiwixmobile.nav.destination.library.online.viewmodel.CategoryViewModel.Action.UpdateCategory
+import org.kiwix.kiwixmobile.nav.destination.library.online.viewmodel.State.Loading
+import org.kiwix.sharedFunctions.MainDispatcherRule
+import org.kiwix.kiwixmobile.core.R as CoreR
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class CategoryViewModelTest {
+  private val application: Application = mockk(relaxed = true)
+  private val kiwixDataStore: KiwixDataStore = mockk()
+  private val observeCategories: ObserveCategories = mockk()
+  private val connectivityObserver: ConnectivityObserver = mockk()
+
+  @RegisterExtension
+  @JvmField
+  val mainDispatcher = MainDispatcherRule()
+  private val networkStates = MutableStateFlow(NetworkState.CONNECTED)
+  private lateinit var categoryViewModel: CategoryViewModel
+
+  private val errorMessage = "No Internet Connection"
+  private fun createCategory(
+    id: Long = 1,
+    active: Boolean = false,
+    category: String = "Wikipedia"
+  ) = Category(id, active, category)
+
+  @BeforeEach
+  fun init() {
+    networkStates.value = NetworkState.CONNECTED
+
+    every {
+      application.getString(string.no_category_available)
+    } returns "No categories"
+
+    every { connectivityObserver.register() } just Runs
+    every { connectivityObserver.unregister() } just Runs
+    every { connectivityObserver.networkStates } returns networkStates
+    every { kiwixDataStore.selectedOnlineContentCategory } returns flowOf("")
+  }
+
+  private fun createViewModel() {
+    categoryViewModel =
+      CategoryViewModel(
+        application,
+        kiwixDataStore,
+        observeCategories,
+        connectivityObserver
+      )
+  }
+
+  @Nested
+  inner class Init {
+    @Test
+    fun registersConnectivityObserver_invokesOnInit() = runTest {
+      coEvery {
+        observeCategories(any(), any(), any())
+      } returns ObserveCategories.Result.Success(emptyList())
+      createViewModel()
+      verify {
+        connectivityObserver.register()
+      }
+    }
+
+    @Test
+    fun whenOnClearInvoked_UnregistersConnectivityObserver() {
+      coEvery {
+        observeCategories(any(), any(), any())
+      } returns ObserveCategories.Result.Success(emptyList())
+      createViewModel()
+      categoryViewModel.onClearedExposed()
+      verify {
+        connectivityObserver.unregister()
+      }
+    }
+
+    @Test
+    fun categoryState_initially_isLoading() = runTest {
+      coEvery {
+        observeCategories(any(), any(), any())
+      } returns ObserveCategories.Result.Success(emptyList())
+      createViewModel()
+      assertThat(categoryViewModel.state.value).isEqualTo(Loading)
+    }
+
+    @Test
+    fun whenNotConnected_passesOfflineMessageAsErrorNoNetwork() = runTest {
+      networkStates.value = NetworkState.NOT_CONNECTED
+      every { application.getString(CoreR.string.action_load_categories) } returns
+        "load the list of categories"
+      every {
+        application.getString(
+          CoreR.string.offline_feature_blocked_message,
+          "load the list of categories"
+        )
+      } returns "offline message"
+      val errorNoNetworkSlot = slot<String>()
+      coEvery {
+        observeCategories(any(), capture(errorNoNetworkSlot), any())
+      } returns ObserveCategories.Result.Success(emptyList())
+
+      createViewModel()
+      advanceUntilIdle()
+
+      assertEquals("offline message", errorNoNetworkSlot.captured)
+    }
+
+    @Test
+    fun whenAirplaneModeOn_passesAirplaneModeMessageAsErrorNoNetwork() = runTest {
+      networkStates.value = NetworkState.AIRPLANE_MODE
+      every { application.getString(CoreR.string.action_load_categories) } returns
+        "load the list of categories"
+      every {
+        application.getString(
+          CoreR.string.airplane_mode_feature_blocked_message,
+          "load the list of categories"
+        )
+      } returns "airplane mode message"
+      val errorNoNetworkSlot = slot<String>()
+      coEvery {
+        observeCategories(any(), capture(errorNoNetworkSlot), any())
+      } returns ObserveCategories.Result.Success(emptyList())
+
+      createViewModel()
+      advanceUntilIdle()
+
+      assertEquals("airplane mode message", errorNoNetworkSlot.captured)
+    }
+  }
+
+  @Nested
+  inner class ObserveCategoriesTests {
+    @Test
+    fun whenObserveCategoriesReturnsSuccess_emitsContent() = runTest {
+      val categoriesList = listOf(createCategory())
+      coEvery {
+        observeCategories(any(), any(), any())
+      } returns ObserveCategories.Result.Success(categoriesList)
+
+      createViewModel()
+      advanceUntilIdle()
+
+      assertEquals(
+        State.Content(categoriesList),
+        categoryViewModel.state.value
+      )
+    }
+
+    @Test
+    fun whenObserveCategoriesReturnsError_emitsError() = runTest {
+      coEvery {
+        observeCategories(any(), any(), any())
+      } returns ObserveCategories.Result.Error(errorMessage)
+
+      createViewModel()
+      advanceUntilIdle()
+
+      assertEquals(
+        State.Error(errorMessage),
+        categoryViewModel.state.value
+      )
+    }
+  }
+
+  @Nested
+  inner class ObserveActions {
+    @Nested
+    inner class Reduce {
+      @Nested
+      inner class Error {
+        @Test
+        fun errorAction_emitsErrorMessage() = runTest {
+          coEvery {
+            observeCategories(
+              any(),
+              any(),
+              any()
+            )
+          } returns ObserveCategories.Result.Success(emptyList())
+          createViewModel()
+          advanceUntilIdle()
+
+          categoryViewModel.actions.emit(Action.Error(errorMessage))
+
+          advanceUntilIdle()
+
+          assertEquals(
+            State.Error(errorMessage),
+            categoryViewModel.state.value
+          )
+        }
+      }
+
+      @Nested
+      inner class UpdateCategory {
+        @Test
+        fun updateCategory_whenLoadingState_emitsContent() = runTest {
+          coEvery {
+            observeCategories(
+              any(),
+              any(),
+              any()
+            )
+          } returns ObserveCategories.Result.Success(emptyList())
+          createViewModel()
+          advanceUntilIdle()
+
+          val categoriesList = listOf(createCategory())
+
+          categoryViewModel.state.value = Loading
+          categoryViewModel.actions.emit(UpdateCategory(categoriesList))
+
+          advanceUntilIdle()
+
+          assertEquals(
+            State.Content(categoriesList),
+            categoryViewModel.state.value
+          )
+        }
+
+        @Test
+        fun updateCategory_whenNotLoading_emitsCurrentState() = runTest {
+          coEvery {
+            observeCategories(
+              any(),
+              any(),
+              any()
+            )
+          } returns ObserveCategories.Result.Success(emptyList())
+          createViewModel()
+          advanceUntilIdle()
+
+          val categoriesList = listOf(createCategory())
+          val currentState = State.Error(errorMessage)
+
+          categoryViewModel.state.value = currentState
+          categoryViewModel.actions.emit(UpdateCategory(categoriesList))
+
+          advanceUntilIdle()
+
+          assertEquals(
+            currentState,
+            categoryViewModel.state.value
+          )
+        }
+      }
+
+      @Nested
+      inner class Select {
+        @Test
+        fun select_whenContentState_savesImmediatelyAndKeepsDialogOpen() = runTest {
+          coEvery {
+            observeCategories(
+              any(),
+              any(),
+              any()
+            )
+          } returns ObserveCategories.Result.Success(emptyList())
+          createViewModel()
+          advanceUntilIdle()
+
+          val wikipedia = createCategory(active = false)
+          val gutenberg = createCategory(id = 2, active = true, category = "Gutenberg")
+
+          categoryViewModel.state.value = State.Content(listOf(wikipedia, gutenberg))
+
+          var sideEffect: SideEffect<*>? = null
+          val collectJob = launch(UnconfinedTestDispatcher(testScheduler)) {
+            categoryViewModel.effects.collect {
+              sideEffect = it
+            }
+          }
+
+          categoryViewModel.actions.emit(
+            Action.Select(CategoryListItem.CategoryItem(wikipedia))
+          )
+
+          advanceUntilIdle()
+
+          // The filter is saved immediately, but the dialog stays open so the
+          // user can select/deselect more categories — no Saving state, no
+          // dismissal on selection (review feedback on #5215).
+          assertThat(categoryViewModel.state.value).isInstanceOf(State.Content::class.java)
+          assertThat(sideEffect).isInstanceOf(SaveCategory::class.java)
+          val saveEffect = sideEffect as SaveCategory
+          assertThat(saveEffect.categories.map { it.category })
+            .containsExactly("Wikipedia", "Gutenberg")
+
+          collectJob.cancel()
+        }
+
+        @Test
+        fun select_whenNotContentState_emitsCurrentState() = runTest {
+          coEvery {
+            observeCategories(
+              any(),
+              any(),
+              any()
+            )
+          } returns ObserveCategories.Result.Success(emptyList())
+          createViewModel()
+          advanceUntilIdle()
+
+          val currentState = State.Error(errorMessage)
+
+          categoryViewModel.state.value = currentState
+          categoryViewModel.actions.emit(
+            Action.Select(CategoryListItem.CategoryItem(createCategory()))
+          )
+
+          advanceUntilIdle()
+
+          assertEquals(currentState, categoryViewModel.state.value)
+        }
+      }
+    }
+  }
+}

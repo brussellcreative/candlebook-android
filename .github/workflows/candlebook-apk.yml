@@ -1,0 +1,29 @@
+# Builds the Candlebook Android app (a GPL-3.0 fork of Kiwix Android) and attaches the APK.
+# Debug-signed for beta testers; a release key comes before any store listing.
+name: Build Candlebook APK
+on:
+  push:
+    branches: [ candlebook, main ]
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      - name: Rename
+        run: |
+          mkdir -p out
+          cp $(ls app/build/outputs/apk/debug/*.apk | head -1) out/candlebook-android-beta.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candlebook-android-beta
+          path: out/candlebook-android-beta.apk

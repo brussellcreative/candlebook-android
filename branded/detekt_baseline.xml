@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>AbstractClassCanBeInterface:Action.kt:Action$Action</ID>
+    <ID>AbstractClassCanBeInterface:BrandedFileValidator.kt:ValidationState$ValidationState</ID>
+    <ID>AbstractClassCanBeInterface:State.kt:State$State</ID>
+  </CurrentIssues>
+</SmellBaseline>
