@@ -126,7 +126,7 @@ private fun IntroPagerContent(page: Int) {
       IntroPage(
         headingText = R.string.welcome_to_the_family,
         labelText = R.string.humankind_knowledge,
-        image = drawable.kiwix_icon
+        image = drawable.candlebook_icon
       )
     }
 

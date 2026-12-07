@@ -826,8 +826,8 @@ class KiwixDataStoreTest {
   }
 
   @Test
-  fun `appName returns kiwix by default`() = runTest {
-    assertThat(kiwixDataStore.appName.first()).isEqualTo("Kiwix")
+  fun `appName returns Candlebook by default`() = runTest {
+    assertThat(kiwixDataStore.appName.first()).isEqualTo("Candlebook")
   }
 
   @Test

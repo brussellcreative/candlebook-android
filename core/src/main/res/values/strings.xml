@@ -8,7 +8,7 @@
   <string name="menu_random_page">Random page</string>
   <string name="menu_read_aloud">Read aloud</string>
   <string name="menu_read_aloud_stop">Stop reading aloud</string>
-  <string name="menu_support_kiwix">Support Kiwix</string>
+  <string name="menu_support_kiwix">Support the Kiwix project</string>
   <string name="menu_support_kiwix_for_custom_apps">Support %s</string>
   <string name="menu_about_app">About %s app</string>
   <string name="external_redirect_message">You will now be redirected to our %s.</string>
@@ -46,7 +46,7 @@
   <string name="hotspot_dialog_message">In order for this feature to work you need to first turn on your WiFi hotspot manually or ensure that the host device and receiver device are on the same WiFi network</string>
   <string name="hotspot_dialog_neutral_button">PROCEED</string>
   <string name="hotspot_channel_description" tools:keep="@string/hotspot_channel_description">Updates about the state of your hotspot/server.</string>
-  <string name="hotspot_notification_content_title" tools:keep="@string/hotspot_notification_content_title">Kiwix Hotspot</string>
+  <string name="hotspot_notification_content_title" tools:keep="@string/hotspot_notification_content_title">Candlebook Hotspot</string>
   <string name="start_server_label" tools:keep="@string/start_server_label">Start server</string>
   <string name="stop_server_label" tools:keep="@string/stop_server_label">Stop server</string>
   <string name="error_server_already_running" tools:keep="@string/error_server_already_running">The server is already running. Please turn it off and try again.</string>
@@ -126,7 +126,7 @@
   <string name="pref_newtab_background_summary">When opening a new tab it will open in background</string>
   <string name="pref_extras">Extras</string>
   <string name="new_tab_snack_bar">Article opened in new tab</string>
-  <string name="search_widget_text">Search Kiwix</string>
+  <string name="search_widget_text">Search Candlebook</string>
   <string name="speech_prompt_text">Speak to search %s</string>
   <string name="speech_not_supported">Sorry! Your device does not support speech input</string>
   <string name="local_zims" tools:keep="@string/local_zims">Device</string>
@@ -152,16 +152,16 @@
   <string name="action_download_book">download this book</string>
   <string name="action_load_languages">load the list of languages</string>
   <string name="action_load_categories">load the list of categories</string>
-  <string name="help_2">What does Kiwix do?</string>
-  <string name="help_3">Kiwix is an offline content reader. It acts very much like a browser but instead of accessing online web pages, it reads content from a file in ZIM format.</string>
-  <string name="help_4">While Kiwix has been originally designed to provide Wikipedia offline, it also reads other contents.</string>
+  <string name="help_2">What does Candlebook do?</string>
+  <string name="help_3">Candlebook is an offline content reader, built on Kiwix, the free and open-source offline reader. It acts very much like a browser but instead of accessing online web pages, it reads content from a file in ZIM format.</string>
+  <string name="help_4">Kiwix, the project Candlebook is built on, was originally designed to provide Wikipedia offline, and Candlebook reads other content too.</string>
   <string name="help_5">Where is the content?</string>
-  <string name="help_6">Our content is hosted on the Kiwix website.</string>
+  <string name="help_6">The downloadable books in the online library are hosted by the Kiwix project.</string>
   <string name="help_7">They are available as ZIM files. There are a lot of them:</string>
   <string name="help_8">• Wikipedia is available separately for each language</string>
   <string name="help_9">• Other contents like Wikileaks or Wikisource are also available</string>
   <string name="help_10">You can either download your chosen ZIM files in-app or carefully select the one(s) you want and download from a Desktop computer before transferring the ZIM files to your SD card.</string>
-  <string name="help_11">ZIM files download in-app are located in the external storage directory in a folder entitled Kiwix.</string>
+  <string name="help_11">ZIM files downloaded in the app are located in the external storage directory in a folder named Kiwix (kept for compatibility with Kiwix).</string>
   <string name="fetching_storage_info">Fetching storage details…</string>
   <string name="pref_storage">Storage</string>
   <string name="pref_current_folder">Current Folder</string>
@@ -377,11 +377,11 @@
   <string name="move">Move</string>
   <string name="copying_zim_file">Copying ZIM file %s…</string>
   <string name="moving_zim_file">Moving ZIM file %s…</string>
-  <string name="copy_move_files_dialog_description">Kiwix requires the ZIM file to be in its own data directory.\nDo you want to copy or move it there?</string>
-  <string name="copy_move_multiple_files_dialog_description">Kiwix requires the ZIM files to be in its own data directory.\nDo you want to copy or move them there?</string>
+  <string name="copy_move_files_dialog_description">Candlebook requires the ZIM file to be in its own data directory.\nDo you want to copy or move it there?</string>
+  <string name="copy_move_multiple_files_dialog_description">Candlebook requires the ZIM files to be in its own data directory.\nDo you want to copy or move them there?</string>
   <string name="copy_file_error_message">Error in copying the ZIM file: %s.</string>
   <string name="verify_zim_chunk_dialog_title">Be cautious: Ensure all ZIM chunks have been properly moved/copied!</string>
-  <string name="verify_zim_chunks_dialog_message">You can verify them inside “Android/media/org.kiwix…/” folder.\nOnce done, refresh the library screen by swiping down. The split ZIM file will then appear in your library.</string>
+  <string name="verify_zim_chunks_dialog_message">You can verify them inside the “Android/media/app.candlebook.reader…/” folder.\nOnce done, refresh the library screen by swiping down. The split ZIM file will then appear in your library.</string>
   <string name="why_copy_move_files_to_app_directory">Why copy/move files to app public directory?</string>
   <string name="copy_move_files_to_app_directory_description">Due to Google Play policies on Android 11 and above, our app can no longer directly access files stored elsewhere on your device. To let you view your selected files, we need to move or copy them into a special folder within our application directory. This allows us to access and open the files.</string>
   <string name="choose_storage_to_copy_move_zim_file">Choose storage to copy/move ZIM file</string>
@@ -454,7 +454,7 @@
   <string name="do_you_mean">Do you mean:</string>
   <string name="suggested_search_icon_description">Tap to use this suggestion and automatically correct your search</string>
   <string name="file_system_scan_dialog_title">Scan storage for books?</string>
-  <string name="file_system_scan_dialog_message">Kiwix will scan your device storage and list the available books here.</string>
+  <string name="file_system_scan_dialog_message">Candlebook will scan your device storage and list the available books here.</string>
   <string name="download_timeout_resume_message">Android’s background download has timed-out. Do you want to resume?</string>
   <string name="validate_zim_files">Validate ZIM files</string>
   <string name="confirmation_validate_zim_files">Are you sure you want to validate the following ZIM files?\n\n%s</string>

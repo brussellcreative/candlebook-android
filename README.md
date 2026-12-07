@@ -1,8 +1,16 @@
+# Candlebook for Android
+
+Candlebook is an offline reader for Android, made for offline and emergency use. It reads books in the [ZIM](https://openzim.org) file format, such as Wikipedia and other reference libraries, with no internet connection.
+
+Candlebook is a fork of [Kiwix Android](https://github.com/kiwix/kiwix-android) by the Kiwix project and is released under the same [GNU General Public License v3](COPYING). It is not made, endorsed or supported by Kiwix, so please send Candlebook questions to Candlebook ([candlebook.app](https://candlebook.app/)), not to Kiwix. The original Kiwix Android README follows below for reference.
+
+---
+
+## About the upstream project, Kiwix Android
+
 <a href="https://play.google.com/store/apps/details?id=org.kiwix.kiwixmobile" target="_blank" align="left"><img src="https://play.google.com/intl/en/badges/images/badge_new.png" alt="Get it on Google Play" height="30" /></a>
 <a href="https://f-droid.org/packages/org.kiwix.kiwixmobile.standalone/" target="_blank" align="left"><img src="https://f-droid.org/badge/get-it-on.svg" alt="Get it on F-Droid" height="29" /></a>
 <a href="https://apt.izzysoft.de/fdroid/index/apk/org.kiwix.kiwixmobile.standalone" target="_blank" align="left"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid2.png" alt="Get it on IzzyOnDroid" height="29" /></a>
-
-# Kiwix Android
 
 Kiwix is an offline reader for Web content, primarily designed to make [Wikipedia](https://www.wikipedia.org/) available offline. It reads archives in the [ZIM](https://openzim.org) file format, a highly compressed open format with additional metadata.
 This is the Android version of Kiwix, with [support versions ranging from 7.1 to 17](https://github.com/kiwix/kiwix-android/blob/main/buildSrc/src/main/kotlin/Config.kt). The app is written in [Kotlin](https://kotlinlang.org/).

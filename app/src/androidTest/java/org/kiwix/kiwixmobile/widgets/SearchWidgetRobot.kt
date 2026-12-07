@@ -48,7 +48,7 @@ fun searchWidget(func: SearchWidgetRobot.() -> Unit) =
 class SearchWidgetRobot : BaseRobot() {
   fun removeWidgetIfAlreadyAdded(uiDevice: UiDevice) {
     try {
-      val widget = uiDevice.findObject(By.text("Search Kiwix"))
+      val widget = uiDevice.findObject(By.text("Search Candlebook"))
       val removeTarget = Point(uiDevice.displayWidth / 2, uiDevice.displayHeight / 10)
 
       widget.drag(removeTarget)
@@ -97,7 +97,7 @@ class SearchWidgetRobot : BaseRobot() {
   }
 
   fun assertSearchWidgetAddedToHomeScreen(retryCount: Int = 5) {
-    testFlakyView({ isVisible(Text("Search Kiwix"), SHORT_WAIT) }, retryCount)
+    testFlakyView({ isVisible(Text("Search Candlebook"), SHORT_WAIT) }, retryCount)
   }
 
   fun clickOnMicIcon(
