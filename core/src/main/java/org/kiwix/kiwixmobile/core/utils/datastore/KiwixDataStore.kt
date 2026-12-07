@@ -612,7 +612,7 @@ class KiwixDataStore @Inject constructor(
 
   val appName: Flow<String> =
     context.kiwixDataStore.data.map { pref ->
-      pref[PreferencesKeys.APP_NAME] ?: "Kiwix"
+      pref[PreferencesKeys.APP_NAME] ?: "Candlebook"
     }
 
   suspend fun setAppName(appName: String) {

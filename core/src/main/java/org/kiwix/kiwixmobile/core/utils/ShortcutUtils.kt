@@ -108,7 +108,7 @@ object ShortcutUtils {
   ): ShortcutResult {
     val displayTitle = customName?.takeIf { it.isNotBlank() }
       ?: zimFileReader.title.takeIf { it.isNotBlank() }
-      ?: "Kiwix Book"
+      ?: "Candlebook book"
     val id = "kiwix_" + System.currentTimeMillis().toString()
     val zimFileUri = zimFileReader.zimReaderSource.toDatabase()
 
